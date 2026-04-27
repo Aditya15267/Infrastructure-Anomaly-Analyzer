@@ -1,0 +1,65 @@
+[
+  {
+    "resource_id": "i-1",
+    "is_anomalous": true,
+    "anomaly_type": "over_provisioned",
+    "reason": "This instance is significantly over-provisioned with CPU utilization averaging only 2% and peaking at 5%, indicating the compute capacity far exceeds actual workload demand. The high memory utilization (70%) suggests some resource consumption, but the minimal CPU usage represents wasted infrastructure spending and cloud footprint.",
+    "suggested_action": "Right-size this instance to a smaller instance type that matches the actual compute requirements (likely a t3/t4g micro or small instance), and validate that memory usage justifies the current allocation. Conduct a cost-optimization review to identify similar over-provisioned resources across your environment.",
+    "confidence": 0.75,
+    "security_note": "This internet-facing instance has an attached identity; immediately audit its IAM permissions and apply least-privilege access controls to minimize blast radius if the instance is compromised."
+  },
+  {
+    "resource_id": "i-2",
+    "is_anomalous": true,
+    "anomaly_type": "under_provisioned",
+    "reason": "The instance is experiencing sustained high CPU utilization (85% average, 98% p95), indicating the workload consistently exceeds available compute capacity. This pattern suggests the instance is under-provisioned for its current demand and risks performance degradation or throttling.",
+    "suggested_action": "Evaluate whether to right-size the instance to a larger type, or horizontally scale by distributing load across additional instances. Monitor the workload pattern over the next 24-48 hours to confirm the saturation is persistent rather than transient before making capacity changes.",
+    "confidence": 0.75,
+    "security_note": null
+  },
+  {
+    "resource_id": "i-3",
+    "is_anomalous": true,
+    "anomaly_type": "idle_zombie",
+    "reason": "Instance i-3 exhibits a classic idle/zombie pattern with minimal CPU (1%), memory (8%), and network (2%) utilization, suggesting it is no longer serving production traffic. The persistent resource allocation without meaningful workload indicates potential waste and unnecessary cloud spend.",
+    "suggested_action": "Verify whether this instance is still required for active workloads or disaster recovery standby. If unused, schedule termination within a 7-day grace period after notifying the owning team. If needed, right-size to a smaller instance type or transition to autoscaling groups to optimize costs.",
+    "confidence": 0.95,
+    "security_note": "This internet-facing instance with an attached IAM identity poses elevated risk if compromised; immediately audit attached IAM policies to ensure least-privilege access, review CloudTrail logs for any unauthorized API calls, and consider removing the identity if not actively used."
+  },
+  {
+    "resource_id": "i-4",
+    "is_anomalous": true,
+    "anomaly_type": "bursty_workload",
+    "reason": "The instance exhibits a highly bursty workload pattern with an 11.5x ratio between p95 and average CPU utilization, indicating event-driven load spikes rather than sustained compute demand. This erratic behavior is characteristic of workloads like batch jobs, webhooks, or scheduled tasks that remain idle most of the time but briefly consume significant resources.",
+    "suggested_action": "Review the workload's scheduling and trigger patterns; consider implementing auto-scaling policies or step functions to right-size the instance for baseline load, or migrate to serverless/containerized alternatives if the burst frequency and duration justify the operational overhead.",
+    "confidence": 0.65,
+    "security_note": null
+  },
+  {
+    "resource_id": "i-5",
+    "is_anomalous": true,
+    "anomaly_type": "over_provisioned",
+    "reason": "The instance exhibits classic over-provisioning with CPU utilization consistently low (4% avg, 6% p95), indicating significant unused compute capacity. However, memory utilization at 91% average presents an immediate operational risk for out-of-memory errors, suggesting either a memory leak, inefficient application behavior, or an undersized heap configuration that contradicts the over-provisioned CPU assessment.",
+    "suggested_action": "Investigate memory consumption patterns immediately to identify potential leaks or misconfiguration, then right-size the instance to match actual workload requirements\u2014likely a smaller instance type with adequate memory allocation. Consider implementing memory monitoring alerts to catch future saturation events before they impact availability.",
+    "confidence": 0.9,
+    "security_note": null
+  },
+  {
+    "resource_id": "i-6",
+    "is_anomalous": true,
+    "anomaly_type": "network_anomaly",
+    "reason": "The instance exhibits a severe decoupling between network utilization (88%) and CPU consumption (3%), which is inconsistent with typical application workloads and suggests possible data exfiltration or unauthorized traffic. Combined with internet-facing exposure, this pattern warrants immediate investigation.",
+    "suggested_action": "Immediately inspect VPC Flow Logs and security group rules to identify the destination and nature of the high network traffic; temporarily restrict inbound/outbound access to known-good IPs pending investigation, and review the instance for signs of compromise or misconfiguration.",
+    "confidence": 0.85,
+    "security_note": "Internet-facing instance with anomalous network activity and no identity credentials attached may indicate compromise\u2014isolate if possible and initiate forensic analysis of process and connection activity."
+  },
+  {
+    "resource_id": "i-7",
+    "is_anomalous": false,
+    "anomaly_type": null,
+    "reason": "All resource metrics are within normal operating ranges with no detected anomalies. CPU utilization averages 45% with a p95 of 65%, memory is at 55%, and network usage is at 40%, indicating healthy and balanced resource consumption.",
+    "suggested_action": "Continue routine monitoring. No immediate action required, but establish baseline thresholds if not already in place to track any future degradation.",
+    "confidence": 0.3,
+    "security_note": null
+  }
+]
